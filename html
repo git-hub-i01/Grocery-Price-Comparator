@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grocery Price Comparator</title>
+    <style>
+        :root {
+            --primary-color: #2e7d32;
+            --secondary-color: #4caf50;
+            --accent-color: #e8f5e9;
+            --text-dark: #333;
+            --text-light: #666;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --danger-color: #e53935;
+            --gold: #ffd700;
+            --silver: #c0c0c0;
+            --bronze: #cd7f32;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .input-section {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .row-header {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1.2fr 1.2fr 40px;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: var(--text-light);
+            font-size: 0.85rem;
+            padding-right: 10px;
+        }
+
+        .item-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1.2fr 1.2fr 40px;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+            background: #fff;
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            transition: box-shadow 0.2s;
+        }
+
+        .item-row:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--secondary-color);
+        }
+
+        input[readonly] {
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            font-weight: bold;
+            cursor: default;
+            border: none;
+        }
+
+        .btn-delete {
+            background: none;
+            border: none;
+            color: var(--danger-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+
+        .btn-delete:hover {
+            opacity: 1;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button.action-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: transform 0.1s, background-color 0.2s;
+        }
+
+        button.action-btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-add {
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            flex: 1;
+        }
+
+        .btn-add:hover {
+            background-color: #dceddc;
+        }
+
+        .btn-calc {
+            background-color: var(--primary-color);
+            color: white;
+            flex: 2;
+        }
+
+        .btn-calc:hover {
+            background-color: #1b5e20;
+        }
+
+        .results-section {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--text-dark);
+        }
+
+        .result-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .rank-badge {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: white;
+            margin-right: 15px;
+            flex-shrink: 0;
+            background-color: #999;
+        }
+
+        .rank-1 .rank-badge { background-color: var(--gold); color: #333; box-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
+        .rank-2 .rank-badge { background-color: var(--silver); color: #333; }
+        .rank-3 .rank-badge { background-color: var(--bronze); color: white; }
+
+        .result-info {
+            flex-grow: 1;
+        }
+
+        .result-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: var(--text-dark);
+        }
+
+        .result-price-detail {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .result-unit-prices {
+            text-align: right;
+            margin-left: auto;
+        }
+
+        .result-unit-price {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .result-per-gram {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+
+        .best-value-tag {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--primary-color);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-bottom-left-radius: 8px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 700px) {
+            .row-header {
+                display: none;
+            }
+
+            .item-row {
+                grid-template-columns: 1fr 1fr;
+                gap: 15px;
+                position: relative;
+                padding-top: 30px;
+            }
+
+            .item-row input:first-child {
+                grid-column: 1 / -1;
+            }
+
+            .btn-delete {
+                position: absolute;
+                top: 5px;
+                right: 5px;
+                width: 30px;
+                height: 30px;
+                font-size: 1.2rem;
+            }
+            
+            /* Stack the calculated fields on mobile */
+            .item-row input:nth-child(4) {
+                grid-column: 1 / -1;
+            }
+
+            .item-row input:nth-child(5) {
+                grid-column: 1 / -1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Grocery Price Comparator</h1>
+        <p class="subtitle">Find the Cheapest Deal per 100g & 1g</p>
+    </header>
+
+    <div class="input-section">
+        <!-- Headers for Desktop -->
+        <div class="row-header">
+            <div>Item Name</div>
+            <div>Weight (g)</div>
+            <div>Price (₹)</div>
+            <div>Price/100g</div>
+            <div>Price/1g</div>
+            <div></div>
+        </div>
+
+        <div id="rows-container">
+            <!-- Rows generated by JS -->
+        </div>
+
+        <div class="controls">
+            <button class="action-btn btn-add" onclick="addRow()">+ Add Item</button>
+            <button class="action-btn btn-calc" onclick="calculateAndRank()">Calculate & Rank</button>
+        </div>
+    </div>
+
+    <div id="results-area" class="results-section">
+        <h2 class="results-header">Comparison Results</h2>
+        <div id="results-list"></div>
+    </div>
+</div>
+
+<script>
+    // Initialize with 2 rows
+    document.addEventListener('DOMContentLoaded', () => {
+        addRow();
+        addRow();
+    });
+
+    function addRow() {
+        const container = document.getElementById('rows-container');
+        const rowId = 'row-' + Date.now() + Math.random().toString(36).substr(2, 5);
+        
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'item-row';
+        rowDiv.id = rowId;
+
+        // Added 5th input for Price per 1g
+        rowDiv.innerHTML = `
+            <input type="text" placeholder="Item Name (e.g. Soap A)" class="inp-name">
+            <input type="number" placeholder="Grams" min="0" class="inp-weight" oninput="liveCalc('${rowId}')">
+            <input type="number" placeholder="Rupees" min="0" class="inp-price" oninput="liveCalc('${rowId}')">
+            <input type="text" placeholder="₹0.00" readonly class="inp-result-100">
+            <input type="text" placeholder="₹0.00" readonly class="inp-result-1">
+            <button class="btn-delete" onclick="deleteRow('${rowId}')" title="Remove Row">×</button>
+        `;
+
+        container.appendChild(rowDiv);
+    }
+
+    function deleteRow(id) {
+        const row = document.getElementById(id);
+        if (row) {
+            row.remove();
+        }
+    }
+
+    // Live calculation updates both 100g and 1g fields instantly
+    function liveCalc(rowId) {
+        const row = document.getElementById(rowId);
+        if (!row) return;
+
+        const weight = parseFloat(row.querySelector('.inp-weight').value);
+        const price = parseFloat(row.querySelector('.inp-price').value);
+        const resultField100 = row.querySelector('.inp-result-100');
+        const resultField1 = row.querySelector('.inp-result-1');
+
+        if (weight > 0 && price >= 0) {
+            const per100 = (price / weight) * 100;
+            const per1 = price / weight;
+            
+            resultField100.value = '₹' + per100.toFixed(2);
+            resultField1.value = '₹' + per1.toFixed(2);
+        } else {
+            resultField100.value = '';
+            resultField1.value = '';
+        }
+    }
+
+    function calculateAndRank() {
+        const rows = document.querySelectorAll('.item-row');
+        let items = [];
+
+        rows.forEach(row => {
+            const name = row.querySelector('.inp-name').value.trim();
+            const weight = parseFloat(row.querySelector('.inp-weight').value);
+            const price = parseFloat(row.querySelector('.inp-price').value);
+
+            // Validation: Skip incomplete rows
+            if (!name || isNaN(weight) || isNaN(price) || weight <= 0) {
+                return; 
+            }
+
+            const per100 = (price / weight) * 100;
+            const per1 = price / weight;
+
+            items.push({
+                name: name,
+                weight: weight,
+                price: price,
+                per100: per100,
+                per1: per1
+            });
+        });
+
+        if (items.length === 0) {
+            alert("Please enter valid data for at least one item (Name, Weight > 0, Price).");
+            return;
+        }
+
+        // Sort by cheapest per 100g
+        items.sort((a, b) => a.per100 - b.per100);
+
+        displayResults(items);
+    }
+
+    function displayResults(sortedItems) {
+        const resultsArea = document.getElementById('results-area');
+        const resultsList = document.getElementById('results-list');
+        
+        resultsList.innerHTML = '';
+        resultsArea.style.display = 'block';
+
+        sortedItems.forEach((item, index) => {
+            const rank = index + 1;
+            let badgeClass = '';
+            let specialTag = '';
+
+            if (rank === 1) {
+                badgeClass = 'rank-1';
+                specialTag = '<div class="best-value-tag">Cheapest</div>';
+            } else if (rank === 2) {
+                badgeClass = 'rank-2';
+            } else if (rank === 3) {
+                badgeClass = 'rank-3';
+            }
+
+            const card = document.createElement('div');
+            card.className = `result-card ${badgeClass}`;
+            
+            let suffix = 'th';
+            if (rank === 1) suffix = 'st';
+            if (rank === 2) suffix = 'nd';
+            if (rank === 3) suffix = 'rd';
+
+            card.innerHTML = `
+                ${specialTag}
+                <div class="rank-badge">${rank}<span style="font-size:0.6em; margin-left:1px">${suffix}</span></div>
+                <div class="result-info">
+                    <div class="result-name">${item.name}</div>
+                    <div class="result-price-detail">${item.weight}g for ₹${item.price}</div>
+                </div>
+                <div class="result-unit-prices">
+                    <div class="result-unit-price">
+                        ₹${item.per100.toFixed(2)}<span style="font-size:0.8rem; font-weight:normal; color:#666">/100g</span>
+                    </div>
+                    <div class="result-per-gram">
+                        ₹${item.per1.toFixed(2)}<span style="font-size:0.7rem">/1g</span>
+                    </div>
+                </div>
+            `;
+
+            resultsList.appendChild(card);
+        });
+
+        resultsArea.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
